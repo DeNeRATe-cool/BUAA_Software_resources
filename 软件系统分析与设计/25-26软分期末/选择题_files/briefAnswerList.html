@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<!-- saved from url=(0094)https://judge.buaa.edu.cn/exam/briefAnswerList.jsp?proNum=1&examID=xZZJbSoI-9c&examPaperID=727 -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">    
+    
+    <meta http-equiv="Expires" content="0"> 
+    <meta http-equiv="Cache-Control" content="no-cache"> 
+    <meta http-equiv="Pragma" content="no-cache"> 
+    <link rel="shortcut icon" href="https://judge.buaa.edu.cn/images/cgicon.png">
+
+    <title>希冀：计算机专业课程一体化平台</title>
+   
+    <!-- Bootstrap core CSS -->
+    <link href="./bootstrap.min.css" rel="stylesheet">
+    <link href="./docs.min.css" rel="stylesheet">    
+    
+    <link href="./all.css" rel="stylesheet">
+    <link href="./sticky-footer-navbar.css" rel="stylesheet">
+    <link href="./cg_sv2.css" rel="stylesheet">
+    
+    <script src="./jquery-3.5.1.min.js.下载"></script>
+    <script src="./popper.min.js.下载"></script>
+    
+    <script src="./bootstrap.bundle.min.js.下载"></script>
+    <script src="./docs.min.js.下载"></script>
+    
+    <link href="./bootstrap-select.min.css" rel="stylesheet">
+    <script src="./bootstrap-select.min.js.下载"></script>
+    
+    
+    <link rel="stylesheet" href="./theme.bootstrap.min.css">
+<link rel="stylesheet" href="./theme.bootstrap_4.min.css">
+<script type="text/javascript" src="./jquery.tablesorter.combined.min.js.下载"></script>
+  <style>body.tablesorter-disableSelection { -ms-user-select: none; -moz-user-select: -moz-none;-khtml-user-select: none; -webkit-user-select: none; user-select: none; }.tablesorter-resizable-container { position: relative; height: 1px; }.tablesorter-resizable-handle { position: absolute; display: inline-block; width: 8px;top: 1px; cursor: ew-resize; z-index: 3; user-select: none; -moz-user-select: none; }</style><link rel="stylesheet" type="text/css" id="mce-u0" href="./skin.min.css"></head>
+
+<body marginwidth="0" marginheight="0">
+    <div class="get-navbar-height"></div>
+
+
+
+<script language="JavaScript" src="./judgeutils.js.下载"></script>
+
+<script src="./tinymce.min.js.下载"></script>
+<script type="text/javascript">
+    function cgBase64ToBlob(dataURI) {
+        const splitDataURI = dataURI.split(',')
+        const byteString = splitDataURI[0].indexOf('base64') >= 0 ? atob(splitDataURI[1]) : decodeURI(splitDataURI[1])
+        const mimeString = splitDataURI[0].split(':')[1].split(';')[0]
+
+        const ia = new Uint8Array(byteString.length)
+        for (let i = 0; i < byteString.length; i++)
+            ia[i] = byteString.charCodeAt(i)
+
+        return new Blob([ia], { type: mimeString })
+    }
+      
+    function cg_image_upload_handler (blobInfo, success, failure, progress) {
+        if (blobInfo.blob().size > 10000000) {
+            failure('图片过大，不能超过10MB')
+        }
+                        
+        var originBase64Img=("data:" + blobInfo.blob().type + ";base64," + blobInfo.base64());
+        
+        var MAX_WIDTH = 1000;
+        var MAX_HEIGHT = 1000;
+        var MAXSIZE = 1000000;
+        var img = document.createElement('img');
+        
+        // When the event "onload" is triggered we can resize the image.
+        img.onload = function()
+        {        
+                // We create a canvas and get its context.
+                var canvas = document.createElement('canvas');
+                var ctx = canvas.getContext('2d');
+
+                var width = img.width;
+                var height = img.height;
+
+                var newDataUri = 0;
+                for(var cutNum = 0; cutNum < 6; cutNum++) {
+                    if (width > height) {
+                        if (width > MAX_WIDTH) {
+                            height *= MAX_WIDTH / width;
+                            width = MAX_WIDTH;
+                        }
+                    } else {
+                        if (height > MAX_HEIGHT) {
+                            width *= MAX_HEIGHT / height;
+                            height = MAX_HEIGHT;
+                        }
+                    }
+                    // We set the dimensions at the wanted size.
+                    canvas.width = width;
+                    canvas.height = height;
+
+                    // We resize the image with the canvas method drawImage();
+                    ctx.drawImage(this, 0, 0, width, height);
+
+                    newDataUri = canvas.toDataURL('image/jpeg', 0.7);
+
+                    if(newDataUri.length > MAXSIZE) {
+                        MAX_WIDTH = MAX_WIDTH - 100;
+                        MAX_HEIGHT = MAX_HEIGHT - 100;
+
+                        width = img.width;
+                        height = img.height;
+                    } else {
+                        break;
+                    }
+                }
+                
+                
+                ////////////////////////
+                ////upload image
+                ///////////////////////
+                var imgBlob = cgBase64ToBlob(newDataUri);
+                //console.log(blobInfo.blob());
+
+                var xhr, formData;
+
+                xhr = new XMLHttpRequest();
+                xhr.withCredentials = false;
+                xhr.open('POST', '/authincludes/tinyImgUpload.jsp');
+
+                xhr.upload.onprogress = function (e) {
+                  progress(e.loaded / e.total * 100);
+                };
+
+                xhr.onload = function() {
+                    var json;
+
+                    if (xhr.status === 403) {
+                      failure('HTTP Error: ' + xhr.status, { remove: true });
+                      return;
+                    }
+
+                    if (xhr.status < 200 || xhr.status >= 300) {
+                      failure('HTTP Error: ' + xhr.status);
+                      return;
+                    }
+
+                    json = JSON.parse(xhr.responseText);
+
+                    
+                    
+                    if (json.hasOwnProperty("error")) {
+                        failure('上传失败: ' + json.error);
+                        return;
+                    }
+                    
+                    if (!json || typeof json.location != 'string') {
+                        failure('Invalid JSON: ' + xhr.responseText);
+                        return;
+                    }
+
+                    success(json.location);
+                };
+
+                xhr.onerror = function () {
+                  failure('Image upload failed due to a XHR Transport error. Code: ' + xhr.status);
+                };
+
+                //var filename = blobInfo.filename();
+                var ext=".jpg";
+
+                var newImgName = "r" + Date.now() + ext;
+
+                formData = new FormData();
+                formData.append('file', imgBlob, newImgName);
+
+                xhr.send(formData);
+                
+                /////////
+        };
+
+        // We put the Data URI in the image's src attribute
+        img.src = originBase64Img;
+    };
+    
+    function cg_bs64image_upload_handler (blobInfo, success, failure, progress) {
+        success("data:" + blobInfo.blob().type + ";base64," + blobInfo.base64());
+    };
+    
+    var tinymceOptions = {
+        selector: 'textarea#tinyContent',
+        language: 'zh_CN',
+        height: 400,
+        plugins: [
+          'advlist autolink lists link image charmap print preview anchor',
+          'searchreplace visualblocks code fullscreen',
+          'insertdatetime media table paste imagetools wordcount code codesample textcolor'
+        ],
+        /* enable automatic uploads of images represented by blob or data URIs*/
+        automatic_uploads: true,
+        image_uploadtab: true,
+        relative_urls : false,
+        paste_data_images: true,
+        images_reuse_filename: true,
+        images_upload_handler: cg_image_upload_handler,
+        file_picker_types: 'image',
+        setup: function(editor) {
+            editor.on('Change', function () {
+                if (typeof tinymceOnChange === "function") { 
+                    tinymceOnChange();
+                }
+            });
+            editor.on('init', (e) => {                
+                window.dispatchEvent(new Event('resize'));
+              });
+        },
+        toolbar: 'code | undo redo | bold italic underline strikethrough forecolor backcolor| fontsizeselect formatselect | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image table codesample | searchreplace',
+        content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }'
+    };
+    
+    var defaultTinyMCE = tinymce.init(tinymceOptions);
+    
+    function reInitTinyMCE(moreconfig) {
+        if (defaultTinyMCE) {
+           
+            tinymce.activeEditor.destroy();
+        }
+        
+        var newconfig = Object.assign({}, tinymceOptions, moreconfig);
+       
+        defaultTinyMCE = tinymce.init(newconfig);
+    }
+    
+</script> 
+
+
+
+
+
+   
+    <link rel="stylesheet" href="./mdPreview.css">
+    
+    
+    <link rel="stylesheet" type="text/css" href="./cherry-markdown.css"> 
+    <link rel="stylesheet" href="./katex.min.css">  
+    <link rel="stylesheet" href="./viewer.min(1).css">
+    <div id="cgpreviewmarkdown"></div>
+
+    <script type="text/javascript" src="./echarts.min.js.下载"></script> 
+    <script type="text/javascript" src="./katex.min.js.下载" charset="UTF-8"></script>
+    <script src="./cherry-markdown.min.js.下载" charset="UTF-8"></script>
+    <script src="./viewer.min.js(1).下载" charset="UTF-8"></script>
+    <script src="./mdPreview.v4.js.下载" charset="UTF-8"></script>
+    
+
+
+
+<div class="container-fluid">
+    
+
+    <div class="mx-5">
+    	          
+            
+            <nav class="navbar navbar-expand-lg navbar-light bg-light my-0 py-0">
+                
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                  <ul class="navbar-nav">
+                   <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle select-style" href="https://judge.buaa.edu.cn/exam/briefAnswerList.jsp?proNum=1&amp;examID=xZZJbSoI-9c&amp;examPaperID=727#" id="prolistDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                          题目列表
+                        </a>
+                        <div class="dropdown-menu" aria-labelledby="prolistDropdown">
+                        
+                            <a class="dropdown-item" href="https://judge.buaa.edu.cn/exam/briefAnswerList.jsp?proNum=1&amp;examID=xZZJbSoI-9c&amp;courseID=63">
+                                1. 智能化工业设计图纸管理系统案例描述+问题1
+                            </a>
+
+                        
+                            <a class="dropdown-item" href="https://judge.buaa.edu.cn/exam/briefAnswerList.jsp?proNum=2&amp;examID=xZZJbSoI-9c&amp;courseID=63">
+                                2. 智能化工业设计图纸管理系统-问题2
+                            </a>
+
+                        
+                            <a class="dropdown-item" href="https://judge.buaa.edu.cn/exam/briefAnswerList.jsp?proNum=3&amp;examID=xZZJbSoI-9c&amp;courseID=63">
+                                3. 智能化工业设计图纸管理系统问题3
+                            </a>
+
+                        
+                            <a class="dropdown-item" href="https://judge.buaa.edu.cn/exam/briefAnswerList.jsp?proNum=4&amp;examID=xZZJbSoI-9c&amp;courseID=63">
+                                4. 智能化工业设计图纸管理系统-问题4
+                            </a>
+
+                          
+                        
+                        </div>
+                    </li>
+                    
+                    
+                    <li class="nav-item">
+                        <a class="nav-link next-style" href="https://judge.buaa.edu.cn/exam/briefAnswerList.jsp?proNum=2&amp;examID=xZZJbSoI-9c&amp;courseID=63" aria-label="Next" title="下一道">
+                            下一道题 <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                     
+                  </ul>
+                </div>
+            </nav>
+            
+            
+         
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                     
+                      <li class="breadcrumb-item">简答题</li>
+                      <li class="breadcrumb-item active" aria-current="page"><b>1.</b> 智能化工业设计图纸管理系统案例描述+问题1</li>
+                    </ol>
+                </nav>	 
+                
+                
+
+
+
+
+
+
+
+
+
+
+
+
+<script language="javascript" src="./clockdown.js.下载"></script>        
+        
+        <div class="d-none " id="DisplayCountDownClockDIV">
+            <div class="add-style-timer text-danger font-weight-bold mb-3 text-center"><i class="far fa-clock"></i> 距离考试结束：
+            <span id="examCountDownClockDiv"></span>
+            </div>
+        </div>
+        <script language="javascript">
+        <!--       
+            var srvDownClock = new CGClockDown(1767788288218, 1767789000000);
+
+            var showCountDownVar = false;
+            window.setInterval(function(){
+
+                var leftTime = srvDownClock.getCountDown();
+                
+                
+                if(leftTime <= 600) {
+                    if(!showCountDownVar) {
+                        showCountDownVar = true;
+                        document.getElementById("DisplayCountDownClockDIV").classList.remove('d-none');
+                    }
+
+                    var leftMinute  = parseInt(leftTime/ 60);
+                    var countdownStr = leftMinute + " 分钟";                    
+                    
+                    if(leftMinute <= 1) {
+                        var leftSeconds = parseInt(leftTime);
+                        if(leftSeconds > 0) {
+                            countdownStr = leftSeconds + " 秒";     
+                        } else {
+                            countdownStr = "考试结束！";
+                            
+                            
+                        }
+                    }
+                    document.getElementById("examCountDownClockDiv").innerHTML = countdownStr;       
+                }
+            }, 1000);
+
+
+           
+        //-->
+        </script>
+ 
+
+
+                    
+                <div class="cgProblemContentClass"><p style="text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:宋体">在工业数智化转型进程中，智能化管理手段已成为提升项目执行效率、优化全流程资源配置的核心驱动力。随着知识图谱、多模态大语言模型、大数据存储等前沿技术的深度融合与落地应用，传统工业设计图纸管理模式正逐步摆脱人工归档、分散查询的低效形态，向智能化、关联化、高效化的全新范式转型。</span></p><p style="text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:宋体">某科技企业拟开发一套智能化工业设计图纸管理系统，该系统以知识图谱技术为基础，深度整合多模态大语言模型能力，实现对</span><span style="font-family:&#39;Arial&#39;,sans-serif;color:#333333;background:white">DWG</span><span style="font-family:宋体;color:#333333;background:white">、</span><span style="font-family:&#39;Arial&#39;,sans-serif;color:#333333;background:white">DXF</span><span style="font-family:宋体;color:#333333;background:white">、</span><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif">PDF</span><span style="font-size:16px;line-height:150%;font-family:宋体">等主流格式工业设计图纸的智能解读、关联管理与高效复用。系统可在不干扰现有设计流程的前提下，自动完成图纸关键信息提取、知识关联网络构建与结构化数据归档，大幅降低人工整理成本，显著提升图纸检索与复用效率。</span></p><p style="text-indent:32px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family: 宋体">系统总体功能需求如下：</span></p><p class="MsoListParagraph" style="margin-left:0;text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif">（1）<span style="font-variant-numeric: normal;font-variant-east-asian: normal;font-variant-alternates: normal;font-size-adjust: none;font-kerning: auto;font-optical-sizing: auto;font-feature-settings: normal;font-variation-settings: normal;font-variant-position: normal;font-stretch: normal;font-size: 9px;line-height: normal;font-family: &#39;Times New Roman&#39;">&nbsp;&nbsp; </span></span><span style="font-size:16px;line-height:150%;font-family:宋体">图纸上传与智能解析</span></p><p style="text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:宋体">设计人员通过客户端完成</span><span style="font-family:&#39;Arial&#39;,sans-serif;color:#333333;background:white">DWG</span><span style="font-family:宋体;color:#333333;background:white">、</span><span style="font-family:&#39;Arial&#39;,sans-serif;color:#333333;background:white">DXF</span><span style="font-family:宋体;color:#333333;background:white">、</span><span style="font-size:16px;line-height: 150%;font-family:&#39;Times New Roman&#39;,serif">PDF</span><span style="font-size:16px;line-height:150%;font-family:宋体">等格式工业设计图纸的上传操作，系统支持批量上传功能。依托多模态大语言模型技术，系统可自动识别并解读图纸中的结构参数、构件类型、尺寸标注、设计规范引用等关键信息，同步完成文本与图形信息的结构化提取与标准化处理。</span></p><p class="MsoListParagraph" style="margin-left:0;text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif">（2）<span style="font-variant-numeric: normal;font-variant-east-asian: normal;font-variant-alternates: normal;font-size-adjust: none;font-kerning: auto;font-optical-sizing: auto;font-feature-settings: normal;font-variation-settings: normal;font-variant-position: normal;font-stretch: normal;font-size: 9px;line-height: normal;font-family: &#39;Times New Roman&#39;">&nbsp;&nbsp; </span></span><span style="font-size:16px;line-height:150%;font-family:宋体">知识图谱构建与管理</span></p><p style="text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:宋体">系统基于知识图谱技术，构建项目、图纸、设计人员、构件类型、设计规范等核心实体的关联关系网络。支持设计人员手动补充或修正知识图谱中的关联信息，保障图谱数据的准确性与完整性。提供知识图谱可视化查询功能，支持通过任一实体节点快速追溯全链路关联数据，例如通过项目名称检索关联图纸、通过构件类型查询同类应用案例图纸等。</span></p><p class="MsoListParagraph" style="margin-left:0;text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif">（3）<span style="font-variant-numeric: normal;font-variant-east-asian: normal;font-variant-alternates: normal;font-size-adjust: none;font-kerning: auto;font-optical-sizing: auto;font-feature-settings: normal;font-variation-settings: normal;font-variant-position: normal;font-stretch: normal;font-size: 9px;line-height: normal;font-family: &#39;Times New Roman&#39;">&nbsp;&nbsp; </span></span><span style="font-size:16px;line-height:150%;font-family:宋体">工业设计图纸库智能化管理与检索</span></p><p style="text-indent:32px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family: 宋体">搭建统一的工业设计图纸库，对解析后的结构化图纸数据与知识图谱关联信息进行集中存储与管理。支持多维度精准检索，检索维度涵盖项目名称、设计阶段、构件类型、设计人员等，检索结果实时返回并同步展示关联知识图谱。工业设计图纸库需支持全版本图纸文件及对应解析数据的留存，实现图纸历史版本的全程追溯与比对。</span></p><p class="MsoListParagraph" style="margin-left:0;text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif">（4）<span style="font-variant-numeric: normal;font-variant-east-asian: normal;font-variant-alternates: normal;font-size-adjust: none;font-kerning: auto;font-optical-sizing: auto;font-feature-settings: normal;font-variation-settings: normal;font-variant-position: normal;font-stretch: normal;font-size: 9px;line-height: normal;font-family: &#39;Times New Roman&#39;">&nbsp;&nbsp; </span></span><span style="font-size:16px;line-height:150%;font-family:宋体">数据同步与共享</span></p><p style="text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:宋体">系统定期将工业设计图纸库中的结构化数据、知识图谱关联信息同步至企业级信息平台，为后续生产加工、设备运维等环节提供精准的数据支撑。支持基于权限管控的工业设计图纸及关联数据在线查看、下载功能，实现跨部门、跨业务环节的高效数据共享。</span></p><p class="MsoListParagraph" style="margin-left:0;text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif">（5）<span style="font-variant-numeric: normal;font-variant-east-asian: normal;font-variant-alternates: normal;font-size-adjust: none;font-kerning: auto;font-optical-sizing: auto;font-feature-settings: normal;font-variation-settings: normal;font-variant-position: normal;font-stretch: normal;font-size: 9px;line-height: normal;font-family: &#39;Times New Roman&#39;">&nbsp;&nbsp; </span></span><span style="font-size:16px;line-height:150%;font-family:宋体">系统维护与迭代更新</span></p><p style="text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:宋体">针对设计规范迭代、构件类型新增等业务需求，系统需支持多模态大语言模型的定期迭代优化。</span></p><p style="text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:宋体">为保障系统正常运行，确保业务效率和检索的准确性，系统需要达到以下非功能指标：</span></p><p style="text-indent:28px;line-height:150%"><span style="font-size: 16px; line-height: 150%; font-family: &quot;Times New Roman&quot;, serif;">（1）<span style="font-variant-numeric: normal;font-variant-east-asian: normal;font-variant-alternates: normal;font-size-adjust: none;font-kerning: auto;font-optical-sizing: auto;font-feature-settings: normal;font-variation-settings: normal;font-variant-position: normal;font-stretch: normal;font-size: 9px;line-height: normal;font-family: &#39;Times New Roman&#39;">&nbsp;&nbsp; </span></span><span style="font-size: 16px; line-height: 150%; font-family: 宋体;">性能要求</span></p><p style="text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:宋体">系统需支持每秒至少解析</span><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif"> 5 </span><span style="font-size:16px;line-height:150%;font-family:宋体">张图纸（单张图纸大小不超过</span><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif"> 100MB</span><span style="font-size:16px;line-height:150%;font-family:宋体">）；图纸检索响应时间小于</span><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif">1</span><span style="font-size:16px;line-height: 150%;font-family:宋体">秒；平均故障恢复时间（</span><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif">MTTR</span><span style="font-size:16px;line-height:150%;font-family:宋体">）不超过</span><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif"> 30 </span><span style="font-size:16px;line-height:150%;font-family:宋体">分钟。</span></p><p style="text-indent:28px;line-height:150%"><span style="font-size: 16px; line-height: 150%; font-family: &quot;Times New Roman&quot;, serif;">（2）<span style="font-variant-numeric: normal;font-variant-east-asian: normal;font-variant-alternates: normal;font-size-adjust: none;font-kerning: auto;font-optical-sizing: auto;font-feature-settings: normal;font-variation-settings: normal;font-variant-position: normal;font-stretch: normal;font-size: 9px;line-height: normal;font-family: &#39;Times New Roman&#39;">&nbsp;&nbsp; </span></span><span style="font-size: 16px; line-height: 150%; font-family: 宋体;">模型准确性要求</span></p><p style="text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:宋体">多模态大语言模型对图纸关键信息的解读准确率不低于</span><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif"> 92%</span><span style="font-size:16px;line-height:150%;font-family:宋体">（以人工校验结果为基准）。</span></p><p style="text-indent:28px;line-height:150%"><span style="font-size: 16px; line-height: 150%; font-family: &quot;Times New Roman&quot;, serif;">（3）<span style="font-variant-numeric: normal;font-variant-east-asian: normal;font-variant-alternates: normal;font-size-adjust: none;font-kerning: auto;font-optical-sizing: auto;font-feature-settings: normal;font-variation-settings: normal;font-variant-position: normal;font-stretch: normal;font-size: 9px;line-height: normal;font-family: &#39;Times New Roman&#39;">&nbsp;&nbsp; </span></span><span style="font-size: 16px; line-height: 150%; font-family: 宋体;">数据存储要求</span></p><p style="text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:宋体">系统支持至少</span><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif">300</span><span style="font-size:16px;line-height:150%;font-family:宋体">个客户端同时在线操作；单客户端日均上传数据量不小于</span><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif">10GB</span><span style="font-size:16px;line-height:150%;font-family:宋体">；图纸文件及对应解析数据的存储周期不低于</span><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif">5</span><span style="font-size:16px;line-height: 150%;font-family:宋体">年。</span></p><p style="text-indent:28px;line-height:150%"><span style="font-size: 16px; line-height: 150%; font-family: &quot;Times New Roman&quot;, serif;">（4）<span style="font-variant-numeric: normal;font-variant-east-asian: normal;font-variant-alternates: normal;font-size-adjust: none;font-kerning: auto;font-optical-sizing: auto;font-feature-settings: normal;font-variation-settings: normal;font-variant-position: normal;font-stretch: normal;font-size: 9px;line-height: normal;font-family: &#39;Times New Roman&#39;">&nbsp;&nbsp; </span></span><span style="font-size: 16px; line-height: 150%; font-family: 宋体;">兼容性要求</span></p><p style="text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:宋体">支持</span><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif"> PDF</span><span style="font-size:16px;line-height:150%;font-family:宋体">、</span><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif">JPG</span><span style="font-size:16px;line-height: 150%;font-family:宋体">、</span><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif">DWG </span><span style="font-size:16px;line-height:150%;font-family:宋体">等主流图纸格式的上传与解析；适配</span><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif"> Windows</span><span style="font-size:16px;line-height:150%;font-family:宋体">、</span><span style="font-size:16px;line-height:150%;font-family:&#39;Times New Roman&#39;,serif">Linux </span><span style="font-size:16px;line-height:150%;font-family:宋体">等主流操作系统及常用浏览器，保障多终端、多环境下的稳定运行。</span><span style="font-family: &quot;Times New Roman&quot;, serif; font-size: 16px;">&nbsp;</span></p><p style="text-indent:28px;line-height:150%"><span style="font-size:16px;line-height:150%;font-family:楷体">说明：本系统业务背景来自于相关的网络资料，而有关系统建设背景、业务模式等内容，只用于本课程教学活动，请勿对号入座。</span></p><p><strong><span style="font-size:16px;font-family:黑体">请根据上面的案例描述，完成后续问题</span><span style="font-size:16px;font-family:&#39;Times New Roman&#39;,serif">1-4</span><span style="font-size:16px;font-family:黑体">。</span></strong></p><p style="margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong><span style="font-size:16px;font-family:黑体">问题</span></strong><strong><span style="font-size:16px;font-family:&#39;Times New Roman&#39;,serif">1</span></strong><strong><span style="font-size:16px;font-family: 黑体">：</span></strong></p><p style="line-height:150%"><span style="font-size: 16px; line-height: 150%;"><span style="font-family:Times New Roman, serif"><strong>&nbsp; &nbsp;&nbsp;</strong></span></span><span style="font-size:16px;line-height:150%;font-family:宋体">采用用例技术对需求进行建模，抽取参与者和用例，绘制体现核心业务的用例图。</span></p><p><br></p></div>
+                               
+                <hr>
+                
+                    
+                <div class="text-right">
+                    
+                    
+                    
+                    
+                        <button class="btn btn-light ml-2" onclick="showDrawingBoard()">
+                            <i class="fas fa-pencil-alt"></i> 手写输入
+                        </button>                                   
+                    
+                    
+                    
+                    
+                    <button class="btn btn-light ml-2" onclick="showDraftBox()" title="如果浏览器意外关闭或者其他原因，可以从草稿箱内找回答题内容">
+                        <i class="fas fa-redo-alt"></i> 本地草稿箱
+                    </button>   
+                </div>
+                
+                <form name="changeAutoSubFORM" method="post" target="showmessage" action="https://judge.buaa.edu.cn/exam/showBriefProcessMsg.jsp">
+                    <input type="hidden" name="answer" value="">
+                    <input type="hidden" name="problemID" value="16985">
+                    <input type="hidden" name="urid" value="36498">
+                    <input type="hidden" name="examID" value="xZZJbSoI-9c">
+                    <input type="hidden" name="wtime" value="0">                                        
+                    <input type="hidden" name="doSubmit" value="true">     
+                    <input type="hidden" name="doAutoSubmit" value="true">  
+                </form>
+                <script language="JavaScript" src="./cgdraft.js.下载"></script>
+                <script>
+                    var answerLastSubmit = 1;
+                    var answerLastChanged = 0;
+                    
+                    var myDraftVarID="cgeditordata36498_947_16985";
+                    
+                    var datenow = new Date();
+                    var submitStartTime = datenow.getTime();
+                </script>
+                
+                    
+                    
+                <form name="upload" onsubmit="return filesubmit()" method="post" target="showmessage" action="https://judge.buaa.edu.cn/exam/showBriefProcessMsg.jsp">
+                    
+                    <textarea id="tinyContent" name="answer" style="display: none;" aria-hidden="true">&lt;p&gt;&lt;img style="max-width: 100%;" style="max-width:100%" src="/cguserImages?_stuimg=83f3ab6fda2b924e06b1aa9d4eeaea22.jpg" alt="" width="770" height="1000" /&gt;&lt;/p&gt;</textarea><div role="application" class="tox tox-tinymce" aria-disabled="false" style="visibility: hidden; height: 400px;"><div class="tox-editor-container"><div data-alloy-vertical-dir="toptobottom" class="tox-editor-header"><div role="menubar" data-alloy-tabstop="true" class="tox-menubar"><button aria-haspopup="true" role="menuitem" type="button" tabindex="-1" data-alloy-tabstop="true" unselectable="on" class="tox-mbtn tox-mbtn--select" aria-expanded="false" style="user-select: none;"><span class="tox-mbtn__select-label">文件</span><div class="tox-mbtn__select-chevron"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 010-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8z" fill-rule="nonzero"></path></svg></div></button><button aria-haspopup="true" role="menuitem" type="button" tabindex="-1" data-alloy-tabstop="true" unselectable="on" class="tox-mbtn tox-mbtn--select" aria-expanded="false" style="user-select: none;"><span class="tox-mbtn__select-label">编辑</span><div class="tox-mbtn__select-chevron"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 010-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8z" fill-rule="nonzero"></path></svg></div></button><button aria-haspopup="true" role="menuitem" type="button" tabindex="-1" data-alloy-tabstop="true" unselectable="on" class="tox-mbtn tox-mbtn--select" aria-expanded="false" style="user-select: none;"><span class="tox-mbtn__select-label">视图</span><div class="tox-mbtn__select-chevron"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 010-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8z" fill-rule="nonzero"></path></svg></div></button><button aria-haspopup="true" role="menuitem" type="button" tabindex="-1" data-alloy-tabstop="true" unselectable="on" class="tox-mbtn tox-mbtn--select" aria-expanded="false" style="user-select: none;"><span class="tox-mbtn__select-label">插入</span><div class="tox-mbtn__select-chevron"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 010-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8z" fill-rule="nonzero"></path></svg></div></button><button aria-haspopup="true" role="menuitem" type="button" tabindex="-1" data-alloy-tabstop="true" unselectable="on" class="tox-mbtn tox-mbtn--select" aria-expanded="false" style="user-select: none;"><span class="tox-mbtn__select-label">格式</span><div class="tox-mbtn__select-chevron"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 010-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8z" fill-rule="nonzero"></path></svg></div></button><button aria-haspopup="true" role="menuitem" type="button" tabindex="-1" data-alloy-tabstop="true" unselectable="on" class="tox-mbtn tox-mbtn--select" aria-expanded="false" style="user-select: none;"><span class="tox-mbtn__select-label">工具</span><div class="tox-mbtn__select-chevron"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 010-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8z" fill-rule="nonzero"></path></svg></div></button><button aria-haspopup="true" role="menuitem" type="button" tabindex="-1" data-alloy-tabstop="true" unselectable="on" class="tox-mbtn tox-mbtn--select" aria-expanded="false" style="user-select: none;"><span class="tox-mbtn__select-label">表格</span><div class="tox-mbtn__select-chevron"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 010-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8z" fill-rule="nonzero"></path></svg></div></button></div><div role="group" class="tox-toolbar-overlord" aria-disabled="false"><div role="group" class="tox-toolbar__primary"><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><button aria-label="源代码" title="源代码" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><g fill-rule="nonzero"><path d="M9.8 15.7c.3.3.3.8 0 1-.3.4-.9.4-1.2 0l-4.4-4.1a.8.8 0 010-1.2l4.4-4.2c.3-.3.9-.3 1.2 0 .3.3.3.8 0 1.1L6 12l3.8 3.7zM14.2 15.7c-.3.3-.3.8 0 1 .4.4.9.4 1.2 0l4.4-4.1c.3-.3.3-.9 0-1.2l-4.4-4.2a.8.8 0 00-1.2 0c-.3.3-.3.8 0 1.1L18 12l-3.8 3.7z"></path></g></svg></span></button></div><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><button aria-label="撤销" title="撤销" type="button" tabindex="-1" class="tox-tbtn tox-tbtn--disabled" aria-disabled="true"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M6.4 8H12c3.7 0 6.2 2 6.8 5.1.6 2.7-.4 5.6-2.3 6.8a1 1 0 01-1-1.8c1.1-.6 1.8-2.7 1.4-4.6-.5-2.1-2.1-3.5-4.9-3.5H6.4l3.3 3.3a1 1 0 11-1.4 1.4l-5-5a1 1 0 010-1.4l5-5a1 1 0 011.4 1.4L6.4 8z" fill-rule="nonzero"></path></svg></span></button><button aria-label="重做" title="重做" type="button" tabindex="-1" class="tox-tbtn tox-tbtn--disabled" aria-disabled="true"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M17.6 10H12c-2.8 0-4.4 1.4-4.9 3.5-.4 2 .3 4 1.4 4.6a1 1 0 11-1 1.8c-2-1.2-2.9-4.1-2.3-6.8.6-3 3-5.1 6.8-5.1h5.6l-3.3-3.3a1 1 0 111.4-1.4l5 5a1 1 0 010 1.4l-5 5a1 1 0 01-1.4-1.4l3.3-3.3z" fill-rule="nonzero"></path></svg></span></button></div><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><button aria-label="粗体" title="粗体" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M7.8 19c-.3 0-.5 0-.6-.2l-.2-.5V5.7c0-.2 0-.4.2-.5l.6-.2h5c1.5 0 2.7.3 3.5 1 .7.6 1.1 1.4 1.1 2.5a3 3 0 01-.6 1.9c-.4.6-1 1-1.6 1.2.4.1.9.3 1.3.6s.8.7 1 1.2c.4.4.5 1 .5 1.6 0 1.3-.4 2.3-1.3 3-.8.7-2.1 1-3.8 1H7.8zm5-8.3c.6 0 1.2-.1 1.6-.5.4-.3.6-.7.6-1.3 0-1.1-.8-1.7-2.3-1.7H9.3v3.5h3.4zm.5 6c.7 0 1.3-.1 1.7-.4.4-.4.6-.9.6-1.5s-.2-1-.7-1.4c-.4-.3-1-.4-2-.4H9.4v3.8h4z" fill-rule="evenodd"></path></svg></span></button><button aria-label="斜体" title="斜体" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M16.7 4.7l-.1.9h-.3c-.6 0-1 0-1.4.3-.3.3-.4.6-.5 1.1l-2.1 9.8v.6c0 .5.4.8 1.4.8h.2l-.2.8H8l.2-.8h.2c1.1 0 1.8-.5 2-1.5l2-9.8.1-.5c0-.6-.4-.8-1.4-.8h-.3l.2-.9h5.8z" fill-rule="evenodd"></path></svg></span></button><button aria-label="下划线" title="下划线" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M16 5c.6 0 1 .4 1 1v5.5a4 4 0 01-.4 1.8l-1 1.4a5.3 5.3 0 01-5.5 1 5 5 0 01-1.6-1c-.5-.4-.8-.9-1.1-1.4a4 4 0 01-.4-1.8V6c0-.6.4-1 1-1s1 .4 1 1v5.5c0 .3 0 .6.2 1l.6.7a3.3 3.3 0 002.2.8 3.4 3.4 0 002.2-.8c.3-.2.4-.5.6-.8l.2-.9V6c0-.6.4-1 1-1zM8 17h8c.6 0 1 .4 1 1s-.4 1-1 1H8a1 1 0 010-2z" fill-rule="evenodd"></path></svg></span></button><button aria-label="删除线" title="删除线" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><g fill-rule="evenodd"><path d="M15.6 8.5c-.5-.7-1-1.1-1.3-1.3-.6-.4-1.3-.6-2-.6-2.7 0-2.8 1.7-2.8 2.1 0 1.6 1.8 2 3.2 2.3 4.4.9 4.6 2.8 4.6 3.9 0 1.4-.7 4.1-5 4.1A6.2 6.2 0 017 16.4l1.5-1.1c.4.6 1.6 2 3.7 2 1.6 0 2.5-.4 3-1.2.4-.8.3-2-.8-2.6-.7-.4-1.6-.7-2.9-1-1-.2-3.9-.8-3.9-3.6C7.6 6 10.3 5 12.4 5c2.9 0 4.2 1.6 4.7 2.4l-1.5 1.1z"></path><path d="M5 11h14a1 1 0 010 2H5a1 1 0 010-2z" fill-rule="nonzero"></path></g></svg></span></button><div aria-pressed="false" aria-label="文字颜色" title="文字颜色" role="button" aria-haspopup="true" tabindex="-1" unselectable="on" class="tox-split-button" aria-disabled="false" aria-expanded="false" aria-describedby="aria_9121207342121767788287007" style="user-select: none;"><span role="presentation" class="tox-tbtn" aria-disabled="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><g fill-rule="evenodd"><path id="tox-icon-text-color__color" d="M3 18h18v3H3z" fill="#000000"></path><path d="M8.7 16h-.8a.5.5 0 01-.5-.6l2.7-9c.1-.3.3-.4.5-.4h2.8c.2 0 .4.1.5.4l2.7 9a.5.5 0 01-.5.6h-.8a.5.5 0 01-.4-.4l-.7-2.2c0-.3-.3-.4-.5-.4h-3.4c-.2 0-.4.1-.5.4l-.7 2.2c0 .3-.2.4-.4.4zm2.6-7.6l-.6 2a.5.5 0 00.5.6h1.6a.5.5 0 00.5-.6l-.6-2c0-.3-.3-.4-.5-.4h-.4c-.2 0-.4.1-.5.4z"></path></g></svg></span></span><span role="presentation" class="tox-tbtn tox-split-button__chevron" aria-disabled="false"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 010-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8z" fill-rule="nonzero"></path></svg></span><span aria-hidden="true" id="aria_9121207342121767788287007" style="display: none;">按Shitf+Enter键打开对话框</span></div><div aria-pressed="false" aria-label="背景色" title="背景色" role="button" aria-haspopup="true" tabindex="-1" unselectable="on" class="tox-split-button" aria-disabled="false" aria-expanded="false" aria-describedby="aria_3861177152141767788287008" style="user-select: none;"><span role="presentation" class="tox-tbtn" aria-disabled="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><g fill-rule="evenodd"><path id="tox-icon-highlight-bg-color__color" d="M3 18h18v3H3z" fill="#000000"></path><path fill-rule="nonzero" d="M7.7 16.7H3l3.3-3.3-.7-.8L10.2 8l4 4.1-4 4.2c-.2.2-.6.2-.8 0l-.6-.7-1.1 1.1zm5-7.5L11 7.4l3-2.9a2 2 0 012.6 0L18 6c.7.7.7 2 0 2.7l-2.9 2.9-1.8-1.8-.5-.6"></path></g></svg></span></span><span role="presentation" class="tox-tbtn tox-split-button__chevron" aria-disabled="false"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 010-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8z" fill-rule="nonzero"></path></svg></span><span aria-hidden="true" id="aria_3861177152141767788287008" style="display: none;">按Shitf+Enter键打开对话框</span></div></div><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><button title="字号" aria-label="字号" aria-haspopup="true" type="button" tabindex="-1" unselectable="on" class="tox-tbtn tox-tbtn--select tox-tbtn--bespoke" aria-expanded="false" style="user-select: none;"><span class="tox-tbtn__select-label">14px</span><div class="tox-tbtn__select-chevron"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 010-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8z" fill-rule="nonzero"></path></svg></div></button><button title="基块" aria-label="基块" aria-haspopup="true" type="button" tabindex="-1" unselectable="on" class="tox-tbtn tox-tbtn--select tox-tbtn--bespoke" aria-expanded="false" style="user-select: none;"><span class="tox-tbtn__select-label">段落</span><div class="tox-tbtn__select-chevron"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 010-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8z" fill-rule="nonzero"></path></svg></div></button></div><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><button aria-label="左边对齐" title="左边对齐" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M5 5h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 110-2zm0 4h8c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 110-2zm0 8h8c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 010-2zm0-4h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 010-2z" fill-rule="evenodd"></path></svg></span></button><button aria-label="中间对齐" title="中间对齐" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M5 5h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 110-2zm3 4h8c.6 0 1 .4 1 1s-.4 1-1 1H8a1 1 0 110-2zm0 8h8c.6 0 1 .4 1 1s-.4 1-1 1H8a1 1 0 010-2zm-3-4h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 010-2z" fill-rule="evenodd"></path></svg></span></button><button aria-label="右边对齐" title="右边对齐" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M5 5h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 110-2zm6 4h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 010-2zm0 8h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 010-2zm-6-4h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 010-2z" fill-rule="evenodd"></path></svg></span></button><button aria-label="两端对齐" title="两端对齐" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M5 5h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 110-2zm0 4h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 110-2zm0 4h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 010-2zm0 4h14c.6 0 1 .4 1 1s-.4 1-1 1H5a1 1 0 010-2z" fill-rule="evenodd"></path></svg></span></button></div><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><div aria-pressed="false" aria-label="项目符号" title="项目符号" role="button" aria-haspopup="true" tabindex="-1" unselectable="on" class="tox-split-button" aria-disabled="false" aria-expanded="false" aria-describedby="aria_5783383192181767788287011" style="user-select: none;"><span role="presentation" class="tox-tbtn" aria-disabled="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M11 5h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 010-2zm0 6h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 010-2zm0 6h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 010-2zM4.5 6c0-.4.1-.8.4-1 .3-.4.7-.5 1.1-.5.4 0 .8.1 1 .4.4.3.5.7.5 1.1 0 .4-.1.8-.4 1-.3.4-.7.5-1.1.5-.4 0-.8-.1-1-.4-.4-.3-.5-.7-.5-1.1zm0 6c0-.4.1-.8.4-1 .3-.4.7-.5 1.1-.5.4 0 .8.1 1 .4.4.3.5.7.5 1.1 0 .4-.1.8-.4 1-.3.4-.7.5-1.1.5-.4 0-.8-.1-1-.4-.4-.3-.5-.7-.5-1.1zm0 6c0-.4.1-.8.4-1 .3-.4.7-.5 1.1-.5.4 0 .8.1 1 .4.4.3.5.7.5 1.1 0 .4-.1.8-.4 1-.3.4-.7.5-1.1.5-.4 0-.8-.1-1-.4-.4-.3-.5-.7-.5-1.1z" fill-rule="evenodd"></path></svg></span></span><span role="presentation" class="tox-tbtn tox-split-button__chevron" aria-disabled="false"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 010-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8z" fill-rule="nonzero"></path></svg></span><span aria-hidden="true" id="aria_5783383192181767788287011" style="display: none;">按Shitf+Enter键打开对话框</span></div><div aria-pressed="false" aria-label="编号列表" title="编号列表" role="button" aria-haspopup="true" tabindex="-1" unselectable="on" class="tox-split-button" aria-disabled="false" aria-expanded="false" aria-describedby="aria_4178195972201767788287012" style="user-select: none;"><span role="presentation" class="tox-tbtn" aria-disabled="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M10 17h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 010-2zm0-6h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 010-2zm0-6h8c.6 0 1 .4 1 1s-.4 1-1 1h-8a1 1 0 110-2zM6 4v3.5c0 .3-.2.5-.5.5a.5.5 0 01-.5-.5V5h-.5a.5.5 0 010-1H6zm-1 8.8l.2.2h1.3c.3 0 .5.2.5.5s-.2.5-.5.5H4.9a1 1 0 01-.9-1V13c0-.4.3-.8.6-1l1.2-.4.2-.3a.2.2 0 00-.2-.2H4.5a.5.5 0 01-.5-.5c0-.3.2-.5.5-.5h1.6c.5 0 .9.4.9 1v.1c0 .4-.3.8-.6 1l-1.2.4-.2.3zM7 17v2c0 .6-.4 1-1 1H4.5a.5.5 0 010-1h1.2c.2 0 .3-.1.3-.3 0-.2-.1-.3-.3-.3H4.4a.4.4 0 110-.8h1.3c.2 0 .3-.1.3-.3 0-.2-.1-.3-.3-.3H4.5a.5.5 0 110-1H6c.6 0 1 .4 1 1z" fill-rule="evenodd"></path></svg></span></span><span role="presentation" class="tox-tbtn tox-split-button__chevron" aria-disabled="false"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 010-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8z" fill-rule="nonzero"></path></svg></span><span aria-hidden="true" id="aria_4178195972201767788287012" style="display: none;">按Shitf+Enter键打开对话框</span></div><button aria-label="减少缩进" title="减少缩进" type="button" tabindex="-1" class="tox-tbtn tox-tbtn--disabled" aria-disabled="true"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M7 5h12c.6 0 1 .4 1 1s-.4 1-1 1H7a1 1 0 110-2zm5 4h7c.6 0 1 .4 1 1s-.4 1-1 1h-7a1 1 0 010-2zm0 4h7c.6 0 1 .4 1 1s-.4 1-1 1h-7a1 1 0 010-2zm-5 4h12a1 1 0 010 2H7a1 1 0 010-2zm1.6-3.8a1 1 0 01-1.2 1.6l-3-2a1 1 0 010-1.6l3-2a1 1 0 011.2 1.6L6.8 12l1.8 1.2z" fill-rule="evenodd"></path></svg></span></button><button aria-label="增加缩进" title="增加缩进" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M7 5h12c.6 0 1 .4 1 1s-.4 1-1 1H7a1 1 0 110-2zm5 4h7c.6 0 1 .4 1 1s-.4 1-1 1h-7a1 1 0 010-2zm0 4h7c.6 0 1 .4 1 1s-.4 1-1 1h-7a1 1 0 010-2zm-5 4h12a1 1 0 010 2H7a1 1 0 010-2zm-2.6-3.8L6.2 12l-1.8-1.2a1 1 0 011.2-1.6l3 2a1 1 0 010 1.6l-3 2a1 1 0 11-1.2-1.6z" fill-rule="evenodd"></path></svg></span></button></div><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><button aria-label="插入/编辑链接" title="插入/编辑链接" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M6.2 12.3a1 1 0 011.4 1.4l-2.1 2a2 2 0 102.7 2.8l4.8-4.8a1 1 0 000-1.4 1 1 0 111.4-1.3 2.9 2.9 0 010 4L9.6 20a3.9 3.9 0 01-5.5-5.5l2-2zm11.6-.6a1 1 0 01-1.4-1.4l2-2a2 2 0 10-2.6-2.8L11 10.3a1 1 0 000 1.4A1 1 0 119.6 13a2.9 2.9 0 010-4L14.4 4a3.9 3.9 0 015.5 5.5l-2 2z" fill-rule="nonzero"></path></svg></span></button><button aria-label="插入/编辑图片" title="插入/编辑图片" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M5 15.7l3.3-3.2c.3-.3.7-.3 1 0L12 15l4.1-4c.3-.4.8-.4 1 0l2 1.9V5H5v10.7zM5 18V19h3l2.8-2.9-2-2L5 17.9zm14-3l-2.5-2.4-6.4 6.5H19v-4zM4 3h16c.6 0 1 .4 1 1v16c0 .6-.4 1-1 1H4a1 1 0 01-1-1V4c0-.6.4-1 1-1zm6 8a2 2 0 100-4 2 2 0 000 4z" fill-rule="nonzero"></path></svg></span></button><button title="表格" aria-label="表格" aria-haspopup="true" type="button" tabindex="-1" data-alloy-tabstop="true" unselectable="on" class="tox-tbtn tox-tbtn--select" aria-expanded="false" style="user-select: none;"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path fill-rule="nonzero" d="M19 4a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6c0-1.1.9-2 2-2h14zM5 14v4h6v-4H5zm14 0h-6v4h6v-4zm0-6h-6v4h6V8zM5 12h6V8H5v4z"></path></svg></span><div class="tox-tbtn__select-chevron"><svg width="10" height="10" focusable="false"><path d="M8.7 2.2c.3-.3.8-.3 1 0 .4.4.4.9 0 1.2L5.7 7.8c-.3.3-.9.3-1.2 0L.2 3.4a.8.8 0 010-1.2c.3-.3.8-.3 1.1 0L5 6l3.7-3.8z" fill-rule="nonzero"></path></svg></div></button><button aria-label="插入/编辑代码示例" title="插入/编辑代码示例" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false" aria-pressed="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="26" focusable="false"><path d="M7.1 11a2.8 2.8 0 01-.8 2 2.8 2.8 0 01.8 2v1.7c0 .3.1.6.4.8.2.3.5.4.8.4.3 0 .4.2.4.4v.8c0 .2-.1.4-.4.4-.7 0-1.4-.3-2-.8-.5-.6-.8-1.3-.8-2V15c0-.3-.1-.6-.4-.8-.2-.3-.5-.4-.8-.4a.4.4 0 01-.4-.4v-.8c0-.2.2-.4.4-.4.3 0 .6-.1.8-.4.3-.2.4-.5.4-.8V9.3c0-.7.3-1.4.8-2 .6-.5 1.3-.8 2-.8.3 0 .4.2.4.4v.8c0 .2-.1.4-.4.4-.3 0-.6.1-.8.4-.3.2-.4.5-.4.8V11zm9.8 0V9.3c0-.3-.1-.6-.4-.8-.2-.3-.5-.4-.8-.4a.4.4 0 01-.4-.4V7c0-.2.1-.4.4-.4.7 0 1.4.3 2 .8.5.6.8 1.3.8 2V11c0 .3.1.6.4.8.2.3.5.4.8.4.2 0 .4.2.4.4v.8c0 .2-.2.4-.4.4-.3 0-.6.1-.8.4-.3.2-.4.5-.4.8v1.7c0 .7-.3 1.4-.8 2-.6.5-1.3.8-2 .8a.4.4 0 01-.4-.4v-.8c0-.2.1-.4.4-.4.3 0 .6-.1.8-.4.3-.2.4-.5.4-.8V15a2.8 2.8 0 01.8-2 2.8 2.8 0 01-.8-2zm-3.3-.4c0 .4-.1.8-.5 1.1-.3.3-.7.5-1.1.5-.4 0-.8-.2-1.1-.5-.4-.3-.5-.7-.5-1.1 0-.5.1-.9.5-1.2.3-.3.7-.4 1.1-.4.4 0 .8.1 1.1.4.4.3.5.7.5 1.2zM12 13c.4 0 .8.1 1.1.5.4.3.5.7.5 1.1 0 1-.1 1.6-.5 2a3 3 0 01-1.1 1c-.4.3-.8.4-1.1.4a.5.5 0 01-.5-.5V17a3 3 0 001-.2l.6-.6c-.6 0-1-.2-1.3-.5-.2-.3-.3-.7-.3-1 0-.5.1-1 .5-1.2.3-.4.7-.5 1.1-.5z" fill-rule="evenodd"></path></svg></span></button></div><div title="" role="toolbar" data-alloy-tabstop="true" tabindex="-1" class="tox-toolbar__group"><button aria-label="查找和替换" title="查找和替换" type="button" tabindex="-1" class="tox-tbtn" aria-disabled="false"><span class="tox-icon tox-tbtn__icon-wrap"><svg width="24" height="24" focusable="false"><path d="M16 17.3a8 8 0 111.4-1.4l4.3 4.4a1 1 0 01-1.4 1.4l-4.4-4.3zm-5-.3a6 6 0 100-12 6 6 0 000 12z" fill-rule="nonzero"></path></svg></span></button></div></div></div><div class="tox-anchorbar"></div></div><div class="tox-sidebar-wrap"><div class="tox-edit-area"><iframe id="tinyContent_ifr" frameborder="0" allowtransparency="true" title="Rich Text Area" class="tox-edit-area__iframe" src="./saved_resource(1).html"></iframe></div><div role="complementary" class="tox-sidebar"><div data-alloy-tabstop="true" tabindex="-1" class="tox-sidebar__slider tox-sidebar--sliding-closed" style="width: 0px;"><div class="tox-sidebar__pane-container"></div></div></div></div></div><div class="tox-statusbar"><div class="tox-statusbar__text-container"><div role="navigation" data-alloy-tabstop="true" class="tox-statusbar__path" aria-disabled="false"><div role="button" data-index="0" tab-index="-1" aria-level="1" tabindex="-1" class="tox-statusbar__path-item" aria-disabled="false">p</div></div><button type="button" tabindex="-1" data-alloy-tabstop="true" class="tox-statusbar__wordcount">0 字</button><span class="tox-statusbar__branding"><a href="https://www.tiny.cloud/?utm_campaign=editor_referral&amp;utm_medium=poweredby&amp;utm_source=tinymce&amp;utm_content=v5" rel="noopener" target="_blank" tabindex="-1" aria-label="由Tiny驱动">由Tiny驱动</a></span></div><div title="调整大小" data-alloy-tabstop="true" tabindex="-1" class="tox-statusbar__resize-handle"><svg width="10" height="10" focusable="false"><g fill-rule="nonzero"><path d="M8.1 1.1A.5.5 0 119 2l-7 7A.5.5 0 111 8l7-7zM8.1 5.1A.5.5 0 119 6l-3 3A.5.5 0 115 8l3-3z"></path></g></svg></div></div><div aria-hidden="true" class="tox-throbber" style="display: none;"></div></div>              	
+                    <button type="submit" name="brSubmitbtn" id="brSubmitbtn" class="btn btn-success my-2 px-5" value="提交">提  交</button><small> <strong>页面下方的内容与编辑器内的内容相同，说明成功提交！</strong> 如果编辑器内的内容意外丢失，点击页面右上方“本地草稿箱”按钮找回</small>
+                    <input type="hidden" name="problemID" value="16985">
+                    <input type="hidden" name="urid" value="36498">
+                    <input type="hidden" name="examID" value="xZZJbSoI-9c">
+                    <input type="hidden" name="wtime" value="0">                                        
+                    <input type="hidden" name="doSubmit" value="true">           
+                    <input type="hidden" name="doAutoSubmit" value="false">                    
+                </form>
+                                               
+                <script type="text/javascript">
+                    
+                    
+                    
+                    
+
+                    function filesubmit() {	
+
+                        var answer = tinymce.get("tinyContent").getContent();
+
+                        if(answer.length<1) {
+                                cgAlertBox("不能提交空答案!");
+                                return false;
+                        }
+
+                        var now = new Date();       
+                        var submitTimeSpent = Math.floor((now.getTime() - submitStartTime) / 1000);
+                        submitStartTime = now.getTime();
+                        document.upload.wtime.value = submitTimeSpent; 
+                        document.upload.doAutoSubmit.value="false";
+
+                        document.getElementById("brSubmitbtn").disabled=true;
+                        document.getElementById("brSubmitbtn").value="正在保存...，请等待答案上传完毕再离开页面";
+                        cgShowProcessLoading('showmessageFRAME');
+
+                        try {
+                            cgSaveDraft(answer, myDraftVarID);
+                        }catch(cgerr) {
+                            console.log(cgerr.message);
+                        }
+
+                        return true;
+                    }
+                    
+                    
+                    function tinymceOnChange() {
+                        answerLastChanged++;     
+
+                        if(answerLastChanged > (answerLastSubmit + 10)){
+
+                            answerLastSubmit = answerLastChanged;     
+
+                            var myContent = tinymce.get("tinyContent").getContent();
+
+                            if(myContent.length > 0) {
+                                document.changeAutoSubFORM.answer.value=myContent;
+
+                                document.changeAutoSubFORM.submit();
+
+                                cgSaveDraft(myContent, myDraftVarID);
+                            }
+                        }
+                    }
+                    
+                    document.body.onclick=submit_briefanswer;
+                    function submit_briefanswer() {
+                        if(answerLastChanged > answerLastSubmit) {
+                            answerLastSubmit = answerLastChanged;     
+
+                            var myContent = tinymce.get("tinyContent").getContent();
+                            if(myContent.length > 0) {
+                                document.upload.doAutoSubmit.value="true";
+                                document.upload.submit();
+                                cgSaveDraft(myContent, myDraftVarID);
+                            }
+                        }
+                    }            
+
+                </script>
+                    
+                <script>
+                    function clozeResizeIframe(obj) {
+                        obj.style.height = obj.contentWindow.document.documentElement.scrollHeight + 'px';
+                    } 
+                </script>  
+                
+                <div class="card">
+                    <div class="card-header">
+                      提交状态
+                    </div>
+                    <div class="card-body">
+                        <iframe id="showmessageFRAME" name="showmessage" src="./showBriefProcessMsg.html" frameborder="0" height="500" marginheight="0" marginwidth="0" width="100%" onload="clozeResizeIframe(this)" style="height: 1038px;"></iframe>
+                    </div>
+                </div>     
+                
+
+        
+  
+    </div>
+</div>  
+
+      
+
+<script src="./qrcodegen-v1.8.0-es6.js.下载"></script>
+<script src="./cgqrcodegen.js.下载"></script>    
+<script src="./cgmobilefile.js.下载"></script> 
+<div class="modal" id="mobileTransferModal" tabindex="-1" role="dialog" aria-labelledby="mobileTransferLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">手机扫码拍照上传</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <div class="modal-body text-center">
+          
+            <div class="row">
+                <div class="col-sm-6">
+                    <p><span class="badge badge-success">1</span> 手机扫描并拍照上传 <i class="fas fa-arrow-right"></i></p>
+                    <canvas id="transfer-mobileimg-canvas"></canvas>    
+                </div>
+                <div class="col-sm-6">
+                    <p><span class="badge badge-success">2</span> 同步手机照片</p>
+                    <button class="btn btn-info btn-lg px-5" onclick="cgGetImageList(&#39;36498&#39;, &#39;331-36498&#39;, &#39;拍照传输助手&#39;, &#39;xZZJbSoI-9c&#39;)"><i class="far fa-hand-point-right"></i>  点击此按钮同步手机拍照图片</button>
+                    <p>
+                        点击该按钮之后，下方会自动显示刚刚拍到的图片，点击图片上方按钮，复制图片，然后ctrl + v 粘贴到编辑器即可。
+                    </p>
+                </div>
+            </div>
+            
+            <hr>
+            <p><span class="badge badge-success">3</span>  点击图片上方的按钮 <i class="fas fa-arrow-right"></i> 复制图片，然后ctrl+v插入编辑器内即可。</p>
+            
+            <progress class="d-none" id="localimgprocess"></progress>
+            <p id="imageCopyTip"></p>
+            <div class="row" oncontextmenu="return mobileImgRightClick();">
+                <div class="col-sm" id="mobilePic1"></div>
+                <div class="col-sm" id="mobilePic0"></div>
+            </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>    
+    function showMobileTransfer(){
+       
+        var qrcodeText = "https://fs.educg.net/testimages/index.html?token=D95ACDD7F00966ED3537F5F658831B195B5A409624521EECEA9983151B427AAF8863C3536E54B31EDF30AD9C42A19088AB9EF13102720206771B6016D1F44CBC";
+        DrawQrCode(qrcodeText, 'transfer-mobileimg-canvas');
+        $("#mobileTransferModal").modal('show');
+        
+        cgGetImageList('36498', '331-36498', '拍照传输助手', 'xZZJbSoI-9c');
+    }
+</script>            
+
+
+
+<script src="./gaopaiyi.js.下载"></script>     
+<link href="./cropper.min.css" rel="stylesheet">
+<script src="./cropper.min.js.下载"></script>
+<div class="modal" id="cameraTransferModal" tabindex="-1" role="dialog" aria-labelledby="mobileTransferLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">高拍仪拍照上传</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <div class="modal-body text-center">
+          
+           
+            <form class="form-inline">
+                <button type="button" class="btn btn-default mx-5" onclick="EloamRotation(&#39;90&#39;)"><i class="fas fa-redo-alt mx-1"></i> 旋转 </button>
+                
+                <button class="btn btn-primary px-3" onclick="getCameraData()" id="cameraUploadBtn"><i class="fas fa-camera"></i> <span id="cameraUploadingTIP">扫描</span> </button>
+                <small class="ml-5 text-muted" id="cameraDevStatus"></small>
+                <small class="text-success ml-4" id="cameraStatus"></small>
+            </form>
+            
+            <hr>
+            <img id="gaopaiyiPreviewDiv" height="450">   
+            <hr>
+            <div id="gaopaiyiGrap" oncontextmenu="return mobileImgRightClick();"></div>            
+            <div id="gaopaiyiGrapCropperImgcopyable" class="mt-3"><img id="gaopaiyiGrapCropperImg" style="\&quot;max-height:480px\&quot;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+    function showCameraTransfer(){
+        EloamDeviceStatus("cameraDevStatus");
+        EloamOpenCamera("gaopaiyiPreviewDiv");
+        document.getElementById("cameraStatus").innerHTML = "";
+        document.getElementById("gaopaiyiGrap").innerHTML="";
+        $("#cameraTransferModal").modal('show');        
+    }
+    function getCameraData() {        
+        document.getElementById("cameraUploadingTIP").innerHTML="正在扫描......";
+        document.getElementById("cameraUploadBtn").disabled=true;
+        document.getElementById("cameraStatus").innerHTML = "";
+        document.getElementById("gaopaiyiGrap").innerHTML="";
+        
+        var rotate = "0";       
+        EloamGetCameraData(handleCameraData, "22375080%E6%9D%A8%E4%BD%B3%E5%AE%87%E8%BD%A9", rotate);
+    }
+    function copyCameraData(){
+        var imgsrcbase64 = document.getElementById("gaopaiyiGrapImg").src;        
+        mobileResizeImageUpload(imgsrcbase64, "gaopaiyiGrapImg");
+    }
+    
+    
+    var cropper;
+    
+    function copyCameraCropperData() {
+        var canvasImage = cropper.getCroppedCanvas({
+            maxWidth: 16000,
+            maxHeight: 16000
+          });
+        var imgsrcbase64 = canvasImage.toDataURL('image/jpeg');   
+        document.getElementById("gaopaiyiGrapCropperImg").src = imgsrcbase64;
+        mobileResizeImageUpload(imgsrcbase64, "gaopaiyiGrapCropperImg");
+    }
+    
+    function handleCameraData(res) {
+        var base64Header = 'data:image/jpg;base64,';
+        if (res.code === "0") {
+            console.log(res);
+            document.getElementById("gaopaiyiGrap").innerHTML="<div class=\"text-center\"><button class=\"btn btn-info\" id=\"gaopaiyiGrapImgbtn\" onclick=\"copyCameraData()\"><i class=\"fas fa-copy\"></i> 复制整张图片</button><button class=\"btn btn-info ml-1\" id=\"gaopaiyiGrapCropperImgbtn\" onclick=\"copyCameraCropperData()\"><i class=\"fas fa-crop-alt\"></i> 复制裁剪区域</button><br><progress class=\"d-none\" id=\"localimgprocess\"></progress></div><div id=\"gaopaiyiGrapImgcopyable\"><img id=\"gaopaiyiGrapImg\" src=\"" + base64Header + res.photoBase64 + "\" style=\"max-height:480px\"/></div>";
+            // console.log("<img src=\"" + base64Header + res.photoBase64 + "\" class=\"img-fluid\">");
+            document.getElementById("cameraUploadingTIP").innerHTML="扫描";
+            document.getElementById("cameraUploadBtn").disabled=false; 
+            
+            
+            
+            cropper = new Cropper(gaopaiyiGrapImg, {                
+                viewMode: 2,
+            });
+            
+            document.getElementById("cameraStatus").innerHTML = "<strong>已经成功扫描！点击扫描图片上方按钮，然后ctrl + v 粘贴到编辑器即可。</strong>";
+            document.getElementById("cameraStatus").classList.remove("text-danger");
+            document.getElementById("cameraStatus").classList.add("text-success");
+        } else { 
+            document.getElementById("cameraUploadingTIP").innerHTML="扫描";
+            document.getElementById("cameraUploadBtn").disabled=false;
+            document.getElementById("cameraStatus").innerHTML = "拍照失败";
+            document.getElementById("cameraStatus").classList.add("text-danger");
+            document.getElementById("cameraStatus").classList.remove("text-success");
+        }
+    }
+</script>    
+
+
+
+<div class="modal" id="drawingBoardModal" tabindex="-1" role="dialog" aria-labelledby="drawingBoardModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="drawingBoardModalLabel">手写输入</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <div class="modal-body">
+            <div id="drawingBox"></div>
+            
+            <div class="text-right">
+                
+                <button type="button" class="btn btn-warning" id="drawingresetBtn"><i class="fas fa-eraser"></i> 清空</button>
+
+                <button type="button" class="ml-5 mr-5 px-5 btn btn-success" id="drawingUploadBtn" onclick="cgDrawSaveImage()">确定</button>
+                <span id="cgdrawUploadTip"></span>
+            </div>
+        </div>
+        
+    </div>
+  </div>
+</div>
+<script src="./flashcanvas.js.下载"></script>
+<script src="./jSignature.min.js.下载"></script>
+<script>
+   $('#drawingBoardModal').on('show.bs.modal', function (e) {    
+       var sigparam = {
+            width:'100%',
+            height:'400px',
+            UndoButton:true,
+            signatureLine: false,
+            'background-color': 'transparent',
+            'decor-color': 'transparent'
+        };
+        
+        
+        $("#drawingBox").jSignature(sigparam);
+        $("#drawingBox").resize();
+        
+        $("#drawingBox").bind('change', function(e){ document.getElementById("cgdrawUploadTip").innerHTML=""; })
+      });
+    
+    function showDrawingBoard(){
+       
+       $("#drawingBoardModal").modal('show');
+    }
+    
+    document.getElementById("drawingresetBtn").onclick = function () {
+        $("#drawingBox").jSignature("reset");
+        $("#image").attr('src', '');
+    };
+    
+    
+    function cgDrawBase64toFile(dataurl, filename) {
+        let arr = dataurl.split(',')
+        let mime = arr[0].match(/:(.*?);/)[1]
+        
+        let suffix = mime.split('/')[1]
+        let bstr = atob(arr[1])
+        let n = bstr.length
+        let u8arr = new Uint8Array(n)
+        while (n--) {
+            u8arr[n] = bstr.charCodeAt(n)
+        }
+        return new File([u8arr], `.`, {
+            type: mime
+        })
+    }
+
+    function cgDrawSaveImage() {
+        document.getElementById("drawingUploadBtn").disabled=true;
+        
+        var imageName = "cgdraw36498.png";
+        var url = '/authincludes/mdeImgUpload.jsp?imgName=' + imageName; //设置接口地址
+       
+        var datapair = $("#drawingBox").jSignature("getData", "image"); //将canvas里面的数据转换成base64数组
+        var imgBase64 = 'data:' + datapair[0] + "," + datapair[1]; //封装成正确的base64
+        var file = cgDrawBase64toFile(imgBase64, 'file'); //base64转换成流文件，可以打印出来看下
+        let formData = new FormData() //封装成formData格式
+        formData.append('type', 97);
+        formData.append('file', file, imageName)
+        $.ajax({
+            contentType: false, //不可少
+            processData: false, //不可少
+            type: "POST",
+            url: url,
+            data: formData,
+            async: false,
+            error: function (request) {
+                alert("网络超时");
+                document.getElementById("drawingUploadBtn").disabled=false;
+            },
+            success: function (data) {
+                console.log(data)
+                var jsonRet = JSON.parse(data);
+                
+                if (jsonRet.hasOwnProperty("error")) {
+                    alert('上传失败: ' + jsonRet.error);
+                    return;
+                }
+
+                if (!jsonRet || typeof jsonRet.location != 'string') {
+                    alert("上传失败：" + msg);
+                    return;
+                }
+                
+                var tinyImg = "<img src=\"" + jsonRet.location + "\">";
+                tinymce.activeEditor.execCommand('mceInsertContent', false, tinyImg);
+                document.getElementById("cgdrawUploadTip").innerHTML="<span class=\"text-success\">成功插入编辑器！</span>";
+                
+                document.getElementById("drawingUploadBtn").disabled=false;
+            }
+        });
+    }
+</script> 
+
+<div class="modal" id="draftModal" tabindex="-1" role="dialog" aria-labelledby="draftModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">本地草稿箱</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <div class="modal-body">
+            <div id="draftBox"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+    var tinyeditor;
+    function draft2MyEditor(draftContent) {
+        tinyeditor.setContent(draftContent);
+        closeDraftModal();        
+    }
+    function closeDraftModal() {
+        $("#draftModal").modal('hide');
+    }
+    function showDraftBox(){
+        tinyeditor = tinymce.get("tinyContent");
+        cgShowDraftList("draftBox", myDraftVarID, false, draft2MyEditor);
+        $("#draftModal").modal('show');
+    }
+</script>                    
+
+
+<div class="modal" id="judgeDetailModal" tabindex="-1" role="dialog" aria-labelledby="judgeDetailLabel" aria-hidden="true">
+    <div class="modal-dialog mw-100 w-75">
+        <div class="modal-content">
+            <div class="modal-header">                
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body" style="height: 90vh">   
+                <iframe id="judgeDetailFrame" width="100%" height="100%" frameborder="0" marginheight="0" marginwidth="0" allow="microphone;camera;midi;encrypted-media;bluetooth;usb;fullscreen;gamepad;geolocation;serial;clipboard-read;clipboard-write" src="./saved_resource(2).html"></iframe>
+            </div>            
+        </div>
+    </div>
+</div>
+<script>
+    function showJudgeDetail(url) { 
+        document.getElementById('judgeDetailFrame').src = url;     
+        $('#judgeDetailModal').modal('show');
+    }
+</script>
+                    
+
+
+<div class="modal" id="cgAlertModal" tabindex="-1" role="dialog" aria-labelledby="cgAlertLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            
+            <div class="modal-body container text-center">
+                <h6 id="cgAlertMsg" class="text-danger mb-4 mt-3"></h6>
+                
+                <button type="button" class="btn btn-secondary mb-3" data-dismiss="modal">确定</button>    
+            </div>
+            
+        </div>
+    </div>
+</div>
+<script>   
+    function cgAlertBox(alertMsg){
+       document.getElementById("cgAlertMsg").innerHTML = alertMsg;
+       $("#cgAlertModal").modal('show');
+    }
+</script> 
+
+
+
+
+  
+
+<div class="tox tox-silver-sink tox-tinymce-aux" style="position: relative;"></div></body></html>

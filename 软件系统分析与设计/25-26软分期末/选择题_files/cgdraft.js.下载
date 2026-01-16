@@ -1,0 +1,112 @@
+function cgDraftEscapeHtml(unsafe) {
+    return unsafe
+         .replace(/&/g, "&amp;")
+         .replace(/</g, "&lt;")
+         .replace(/>/g, "&gt;")
+         .replace(/"/g, "&quot;")
+         .replace(/\n/g, "<br>")
+         .replace(/\t/g, "&nbsp;&nbsp;&nbsp;&nbsp;")
+         .replace(/\s/g, "&nbsp;")
+         .replace(/'/g, "&#039;");
+}
+ 
+function cgSaveDraft(content, draftVarID) {
+                        
+    var draftlist = [];
+
+    if (localStorage.getItem(draftVarID)) {
+        var jsonData = localStorage.getItem(draftVarID);
+        draftlist = JSON.parse(jsonData);
+    }
+
+    var currentdate = new Date(); 
+    var nowtime = "" + currentdate.getFullYear() + "-" + (currentdate.getMonth()+1) + "-" + currentdate.getDate() + " "
+                    + currentdate.getHours() + ":"  
+                    + currentdate.getMinutes() + ":" 
+                    + currentdate.getSeconds();
+
+    // 缓存本地
+    var obj = { con: content, time: nowtime }
+    draftlist.push(obj);
+    if (draftlist.length > 10) {
+        draftlist.shift();
+    }
+    // 把数据缓存起来
+    localStorage.setItem(draftVarID, JSON.stringify(draftlist));
+    //console.log(draftlist);
+}
+
+function cgShowDraftList(idName, draftVarID, doEscapeContent, editorFunc) {
+    // 判断是否有缓存内容
+    var draftlist = [];
+    if (localStorage.getItem(draftVarID)) {
+        var jsonData = localStorage.getItem(draftVarID);
+        draftlist = JSON.parse(jsonData).reverse();
+
+        $("#" + idName).html('');
+        var str = '';
+        for (var i = 0; i < draftlist.length; i++) {
+            var draftItemContent = draftlist[i].con;
+            if(doEscapeContent) {
+                draftItemContent = cgDraftEscapeHtml(draftItemContent);
+            }
+            var draftItemTime = draftlist[i].time;
+            str += "<div class=\"card mb-1\"><div class=\"card-header d-flex w-100 justify-content-between\">";
+            
+            str += "<span>保存时间："+ draftItemTime + "</span>";
+            
+            str += "<div class=\"dropdown\"><button type=\"button\" class=\"btn btn-info btn-sm dropdown-toggle\" id=\"cgrestoreBtn" + i + "\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\">从草稿箱内恢复</button>";
+            str += "<div class=\"dropdown-menu\" aria-labelledby=\"dropdownMenuButton\"><a class=\"dropdown-item\" href=\"#\">您确定要从草稿箱内恢复吗？ 点击确定之后，将覆盖编辑器内的内容！</a><div class=\"dropdown-divider\"></div>";
+            str += "<a class=\"dropdown-item\" href=\"javascript:cgRestoreDraft(" + i + ", '" + draftVarID + "'," + editorFunc+ ")\"><strong>确定</strong></a></div></div>";
+            
+            str += "</div><div class=\"card-body\"><p class=\"card-text\">" + draftItemContent + "<p>";
+            
+            str += "</div></div>";
+        }
+        $("#" + idName).append(str);
+    }
+}
+function cgShowDraftListBS3(idName, draftVarID, doEscapeContent, editorFunc) {
+    // 判断是否有缓存内容
+    var draftlist = [];
+    if (localStorage.getItem(draftVarID)) {
+        var jsonData = localStorage.getItem(draftVarID);
+        draftlist = JSON.parse(jsonData).reverse();
+
+        $("#" + idName).html('');
+        var str = '';
+        for (var i = 0; i < draftlist.length; i++) {
+            var draftItemContent = draftlist[i].con;
+            if(doEscapeContent) {
+                draftItemContent = cgDraftEscapeHtml(draftItemContent);
+            }
+            var draftItemTime = draftlist[i].time;
+            str += "<div class=\"panel panel-default\"><div class=\"panel-heading bs3-justify-content-between\">";
+            
+            str += "<span>保存时间："+ draftItemTime + "</span>";
+            
+            str += "<div class=\"dropdown\"><button type=\"button\" class=\"btn btn-default btn-sm dropdown-toggle\" id=\"cgrestoreBtn" + i + "\" data-toggle=\"dropdown\" aria-haspopup=\"true\" aria-expanded=\"false\">从草稿箱内恢复<span class=\"caret\"></span></button>";
+            str += "<ul class=\"dropdown-menu dropdown-menu-right\" aria-labelledby=\"dropdownMenuButton\"><li><a href=\"#\">您确定要从草稿箱内恢复吗？ 点击确定之后，将覆盖编辑器内的内容！</a></li><li role=\"separator\"></li>";
+            str += "<li><a href=\"javascript:cgRestoreDraft(" + i + ", '" + draftVarID + "'," + editorFunc+ ")\"><strong>确定</strong></a></li></ul></div>";
+            
+            str += "</div><div class=\"panel-body\"><p>" + draftItemContent + "<p>";
+            
+            str += "</div></div>";
+        }
+        $("#" + idName).append(str);
+    }
+}
+
+function cgRestoreDraft(idx, draftVarID, editorFunc) {
+    var draftlist = [];
+    if (localStorage.getItem(draftVarID)) {
+        var jsonData = localStorage.getItem(draftVarID);
+        draftlist = JSON.parse(jsonData).reverse();
+    }
+
+    //if(confirm("您确定要从草稿箱内恢复吗？ 点击确定之后，将覆盖编辑器内的内容！")) {
+        var draftContent = draftlist[idx].con;
+        editorFunc(draftContent);
+
+    //}
+}

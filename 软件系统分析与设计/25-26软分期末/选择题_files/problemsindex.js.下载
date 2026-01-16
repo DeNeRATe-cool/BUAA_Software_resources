@@ -1,0 +1,132 @@
+function createConfirmModal(message, onConfirm) {
+    // 创建模态框容器
+    const confirmModal = document.createElement('div');
+    confirmModal.id = 'confirm-modal';
+
+    // 创建模态框内容
+    const confirmModalContent = document.createElement('div');
+    confirmModalContent.id = 'confirm-modal-content';
+    confirmModalContent.innerHTML = `
+        <p>${message}</p>
+        <div id="confirm-modal-buttons">
+            <button id="confirm-modal-confirm" class="btn btn-secondary">确定</button>
+            <button id="confirm-modal-cancel" class="btn btn-secondary">取消</button>
+        </div>
+    `;
+
+    // 添加确认按钮的事件监听器
+    const confirmButton = confirmModalContent.querySelector('#confirm-modal-confirm');
+    confirmButton.addEventListener('click', () => {
+        onConfirm(); // 调用自定义的确认函数
+        hideCustomConfirm();
+    });
+
+    // 添加取消按钮的事件监听器
+    const cancelButton = confirmModalContent.querySelector('#confirm-modal-cancel');
+    cancelButton.addEventListener('click', () => {
+        hideCustomConfirm();
+    });
+
+    // 将模态框内容添加到模态框容器
+    confirmModal.appendChild(confirmModalContent);
+
+    // 将模态框容器添加到 body
+    document.body.appendChild(confirmModal);
+}
+
+function showCustomConfirm(message, onConfirm) {
+    return new Promise((res) => {
+        resolve = res;
+        // 检查模态框是否存在，如果存在则先隐藏
+        const existingModal = document.getElementById('confirm-modal');
+        if (existingModal) {
+            hideCustomConfirm();
+        }
+
+        // 创建新的模态框
+        createConfirmModal(message, onConfirm);
+
+        // 显示模态框
+        document.getElementById('confirm-modal').style.display = 'flex';
+    });
+}
+
+function hideCustomConfirm() {
+    // 隐藏模态框
+    const confirmModal = document.getElementById('confirm-modal');
+    if (confirmModal) {
+        confirmModal.style.display = 'none';
+    }
+}
+
+// 你的函数 myfunc
+async function cgConfirm(message, onConfirm) {
+    const result = await showCustomConfirm(message, onConfirm);
+    document.getElementById('result').textContent = `User ${result ? 'confirmed' : 'canceled'}`;
+
+    if (result) {
+        // 用户点击了确认按钮，执行相应的操作
+        console.log('User confirmed');
+    } else {
+        // 用户点击了取消按钮，执行相应的操作
+        console.log('User canceled');
+    }
+}
+
+
+var cgGlobalIframeContentChanged=false;
+function modalEdit(myuri) {
+    
+    document.getElementById('iframeModal').src = myuri;
+    
+    $('#addModal').addClass('modal-show');
+    $('#iframeModal').addClass('modal-show');
+    cgGlobalIframeContentChanged=false;
+};
+
+
+function setGlobalIframeContentChanged(changed){
+    cgGlobalIframeContentChanged = changed;
+}
+
+function doCloseModal(){
+    event.stopPropagation();
+    $('#addModal').removeClass('modal-show');
+    $('#iframeModal').removeClass('modal-show');
+}
+async function closeModal() { 
+    
+    if(cgGlobalIframeContentChanged) {        
+        cgConfirm("页面内容已修改，还未提交，您确定要离开？", () => doCloseModal());        
+        //if(!confirm("页面内容已修改，还未提交，您确定要离开？")) {
+        //    return;
+       // }
+    } else {    
+        doCloseModal();
+    }
+};
+
+
+$(function () {
+
+if($('.get-navbar-height').length!=0){
+    var headerHeight=$('.get-navbar-height').innerHeight();
+    $('.add-style-header').css("height","calc(100vh-"+headerHeight+")");
+    $('.add-style-header').css("margin-top",headerHeight) 
+}
+
+    
+    $('#typeAll span').on('click', function () {
+        $(this).siblings().removeClass('current')
+        $(this).addClass('current');
+        let index = $(this).index() - 1;
+        $('#tabs div.tabs').removeClass('add-tabs-current');
+        $('#tabs div.tabs').eq(index).addClass('add-tabs-current');
+        $('#addName').text($(this).text())
+    });
+    
+
+})
+
+
+

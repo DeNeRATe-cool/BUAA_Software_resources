@@ -1,0 +1,95 @@
+function cgShowProcessLoading(myframeID) {
+    var showmessageFrame = document.getElementById(myframeID);
+    showmessageFrame = showmessageFrame.contentWindow || ( showmessageFrame.contentDocument.document || showmessageFrame.contentDocument);
+
+    showmessageFrame.document.open();
+    showmessageFrame.document.write("<img src='/images/loading2.gif'>");
+    showmessageFrame.document.close();
+}
+
+function cgShowProcessCenterLoading(myframeID) {
+    var showmessageFrame = document.getElementById(myframeID);
+    showmessageFrame = showmessageFrame.contentWindow || ( showmessageFrame.contentDocument.document || showmessageFrame.contentDocument);
+
+    showmessageFrame.document.open();
+    showmessageFrame.document.write("<p style='text-align:center;'><img src='/images/loading2.gif'></p>");
+    showmessageFrame.document.close();
+}
+
+function cgLoadIframeURLCollapse(frameid, myurl){
+    if(document.getElementById(frameid).style.display == 'inline'){ 
+        document.getElementById(frameid).style.display='none';
+    } else {
+        document.getElementById(frameid).style.display='inline';
+        document.getElementById(frameid).src= myurl;
+    } 
+}
+
+function cgShowLoading(myframeID, tipMsg) {
+    var showmessageFrame = document.getElementById(myframeID);
+    showmessageFrame = showmessageFrame.contentWindow || ( showmessageFrame.contentDocument.document || showmessageFrame.contentDocument);
+
+    showmessageFrame.document.open();
+    showmessageFrame.document.write(tipMsg);
+    showmessageFrame.document.close();
+}
+function cgShowLoadingImg(myframeID, tipMsg) {
+    var showmessageFrame = document.getElementById(myframeID);
+    showmessageFrame = showmessageFrame.contentWindow || ( showmessageFrame.contentDocument.document || showmessageFrame.contentDocument);
+
+    showmessageFrame.document.open();
+    showmessageFrame.document.write("<p>" + tipMsg + "</p><img src='/images/loading2.gif'>");
+    showmessageFrame.document.close();
+}
+
+function cgShowDIVLoadingImg(myDivID, tipMsg) {
+    document.getElementById(myDivID).innerHTML=("<p>" + tipMsg + "</p><img src='/images/loading2.gif'>");
+}
+
+function cgGetPageY(elem) {
+    return elem.offsetParent ? (elem.offsetTop + cgGetPageY(elem.offsetParent)) : elem.offsetTop;
+}
+
+function cgResizeIframe(ifmID) {
+    var height = document.documentElement.clientHeight;
+    height -= cgGetPageY(document.getElementById(ifmID))+ 55 ;
+    height = (height < 0) ? 0 : height;
+    document.getElementById(ifmID).style.height = height + 'px';        
+}   
+
+
+function cgResizeModalIframe(ifmID) {
+    var height = document.documentElement.clientHeight;
+    height -= cgGetPageY(document.getElementById(ifmID))+ 8 ;
+    height = (height < 0) ? 0 : height;
+    document.getElementById(ifmID).style.height = height + 'px';        
+} 
+
+function cgCheckedCheckboxes(className) {
+    // 使用组合选择器获取所有指定类名的复选框
+    const checkboxes = document.querySelectorAll(`input[type="checkbox"].${className}`);
+    let count = 0;
+    // 遍历每个复选框，检查是否选中
+    checkboxes.forEach(checkbox => {
+        if (checkbox.checked) {
+            count++;
+        }
+    });
+    return count;
+}
+function cgCheckBoxesByClass(currentCheckBox, className) {
+    // 获取当前 checkbox 的选中状态
+    const isChecked = currentCheckBox.checked;
+    
+    // 获取所有具有指定 class 名称的元素
+    const elements = document.getElementsByClassName(className);
+    
+    // 遍历这些元素
+    for (let i = 0; i < elements.length; i++) {
+        // 确保只处理 checkbox 类型的元素
+        if (elements[i].type === 'checkbox') {
+            // 设置它们的选中状态为当前 checkbox 的选中状态
+            elements[i].checked = isChecked;
+        }
+    }
+}

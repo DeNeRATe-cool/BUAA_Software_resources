@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!-- saved from url=(0048)https://judge.buaa.edu.cn/includes/stayalive.jsp -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta http-equiv="Expires" content="0"> 
+    <meta http-equiv="Cache-Control" content="no-cache"> 
+    <meta http-equiv="Pragma" content="no-cache"> 
+    <link rel="shortcut icon" href="https://judge.buaa.edu.cn/images/cgicon.png">
+
+    <title></title>    
+    
+  </head>
+
+<body marginwidth="0" marginheight="0">
+    
+    
+    
+    <script>
+        
+        let keepAliveInterval = 10 * 60 * 1000; // 10分钟
+
+        setInterval(async () => {
+          try {
+            await fetch('/includes/stayalive_do.jsp', {
+              method: 'POST',
+              credentials: 'include' // 携带cookie
+            });
+          } catch (error) {
+            console.log('心跳请求失败');
+          }
+        }, keepAliveInterval);
+
+    </script>
+
+
+</body></html>

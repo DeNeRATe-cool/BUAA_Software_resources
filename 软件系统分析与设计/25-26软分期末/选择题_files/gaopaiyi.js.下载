@@ -1,0 +1,316 @@
+// ajax 请求
+function EloamAjax(type, url, data, success) {
+    var xhr = null; // 初始化xhr
+    if (window.XMLHttpRequest) { //兼容IE
+        xhr = new XMLHttpRequest();
+    } else {
+        xhr = new ActiveXObject('Microsoft.XMLHTTP')
+    }
+    var type = type.toUpperCase();
+    var random = Math.random(); //创建随机数
+
+    if (type == 'GET') {
+        if (data) {
+            xhr.open('GET', url + '?' + data + "&" + random, true); //如果有数据就拼接
+        } else {
+            xhr.open('GET', url + '?t=' + random, true); //如果没有数据就传入一个随机数
+        }
+
+        xhr.send();
+    } else if (type == 'POST') {
+        //if (IE_data <= 8) {
+           //xhr.open('POST', url, true);
+           // xhr.setRequestHeader('Content-Type', 'application/json')
+           // xhr.responseType = 'blob'
+           // xhr.send(data);
+        //} else {
+            xhr.open('POST', url, true);
+            xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+            xhr.send(data);
+       // }
+
+    }
+    
+    xhr.onreadystatechange = function () { // 创建监听函数
+        if (xhr.readyState == 4) {
+            var bsuccess = false;
+            if(xhr.status == 200) {
+                if (xhr.responseText) {                
+                    var res = xhr.responseText;
+                    if (EloamisJSON(res)) {
+                        bsuccess = true;
+                        success(JSON.parse(res));
+                    }
+                }
+            } 
+            
+            if(!bsuccess){
+                var failedres = '{"code":"-1", "message":"connect failed"}';
+                success(JSON.parse(failedres));
+            }
+        }
+    }
+}
+
+function EloamisJSON(str) {
+    if (typeof str == 'string') {
+        try {
+            var obj = JSON.parse(str);
+            if (typeof obj == 'object' && obj) {
+                return true;
+            } else {
+                return false;
+            }
+        } catch (e) {
+            console.log('error：' + str + '!!!' + e);
+            return false;
+        }
+    }
+}
+
+
+
+var EloamDevIndex = "0";
+//纠偏 默认关闭
+var EloamRectifying = "1";
+//模式
+var EloamModelNumIndex = "4";
+//画质
+var EloamQualityNumindex = "2";
+
+function EloamOpenCamera(chrome_img) {           
+
+    var random = Math.random(); //创建随机数
+    document.getElementById(chrome_img).src = "";
+    document.getElementById(chrome_img).src = "http://127.0.0.1:38088/video=stream&camidx=" + EloamDevIndex + "?" + random;
+    
+    setTimeout(function() {
+           EloamOpenCorrect();
+    }, 2000);
+}
+
+function EloamRotation(rotateAngle) {
+    var data = {
+        camidx: JSON.stringify(EloamDevIndex), // 摄像头，0:主头；1:副头
+        rotate: rotateAngle, // 角度，参数：90、180、270
+    };
+    var url = "http://127.0.0.1:38088/video=rotate";
+    EloamAjax("post", url, JSON.stringify(data), function gettingData(res) {
+        if (res.code === "0") {
+            console.log("顺时针旋转90°成功");
+        } else {
+            console.log("旋转90°失败");
+        }
+
+    }
+    )
+}
+
+function EloamGetCameraData(gettingData, wmark, rotateAngle) {
+  
+    var dataOpts = {
+        "filepath": "base64", //1."D://test11.jpg"  指定路径  2."base64" 不保存本地，返回base64  3.""   保存默认路径下   
+        "rotate": rotateAngle,  // 图像旋转角度，90的整数倍，默认："0"
+        "deskew": EloamRectifying,  // 纠偏（主头有效），参数：0:不纠偏；1:纠偏
+        "deskewval": 10, // 纠偏像素值：正常给0，正数时多裁，负数时少裁
+        "bAutoAdjust":0, // 自动摆正
+        "camidx": EloamDevIndex, // 摄像头索引，参数：0:主头；1:副头
+        "quality": EloamQualityNumindex, //图片质量，图片保存本地调用。0:默认质量；1:高质量；2:较高质量；3:中质量；4:较低质量；5:低质量
+        "ColorMode": EloamModelNumIndex, // 色彩模式，图片保存本地时调用。0：彩色 1：灰色 2：黑白 3：白纸印章 4：去背景色(普通文件) 5:去背景色(身份证)
+        "bIsPrint1to1": "0", // 1:1打印有一点点偏差 是适用于身份证卡片之类  1:开启;  0 :关闭
+        "watermark": {
+            "pos": "0",           // 水印在图像中的位置，0:左上；1:右上；2:左下；3:右下；4:中间
+            "content": wmark, //水印内容，必须utf-8编码，当水印内容为空，将当前时间作为水印
+            "transparency": "100",  // 透明度，0~255,0:完全透明；255:不透明
+            "fontsize": "100",      // 字体大小，默认：32
+            "font": "楷体",          // 字体
+            "color": "red"          // 水印颜色，colorname[white,red,green,blue,cyan,magenta,yellow,gray]
+        }
+    };
+    
+    //var data2={"filepath":"D://test11.jpg","rotate":"0","deskew":"1","deskewval":10,"bAutoAdjust":0,"camidx":"0","quality":"0","ColorMode":"0","bIsPrint1to1":"0","watermark":{"pos":"0","content":"Hello","transparency":"0","fontsize":"100","font":"楷体","color":"red"}};
+    var url = "http://127.0.0.1:38088/video=grabimage";
+    EloamAjax("get", url, JSON.stringify(dataOpts), gettingData);
+}
+
+function EloamOpenCorrect() {
+    var data = {
+        "camidx": JSON.stringify(EloamDevIndex),  // 摄像头索引，0：主头；1：副头
+        "open": EloamRectifying     // 状态，0：关；1：开
+    }
+    var url = "http://127.0.0.1:38088/dvideo=cameradeskew";
+    EloamAjax("post", url, JSON.stringify(data), function eloamOpenCorrentRes(res) {
+            if (res.code === "0") {
+                console.log("纠偏请求成功");
+            } else {
+                 console.log("纠偏请求失败");
+            }
+        }
+    )
+}
+
+function EloamDeviceStatus(statElement) {
+    
+    var data = ""
+    var url = "http://127.0.0.1:38088/device=isconnect";
+    EloamAjax("post", url, JSON.stringify(data), function gettingData(res) {
+       
+        if (res.code === "0") {
+            if (res.data === "1") {
+                document.getElementById(statElement).innerHTML = "高拍仪连接正常";
+            } else {
+                document.getElementById(statElement).innerHTML = "<span class=\"text-danger\">高拍仪失去连接</span>";
+            }            
+        } else {
+            document.getElementById(statElement).innerHTML = "高拍仪连接失败";
+        }
+          
+    }
+    )
+}
+
+function EloamdoPost(url, data, call) {
+    $.post(url, JSON.stringify(data), res => {
+        if (typeof res === "string") {
+            res = JSON.parse(res);
+        }
+        if (call) {
+            call(res);
+        }
+    })
+}
+
+function EloamSelectCameraData(gettingData, wmark, myDivID) {
+       
+        const myDiv = document.getElementById(myDivID);
+       
+        const selectionBox = document.getElementById("selection-box");
+        const base64Header = 'data:image/jpg;base64,';
+        var zoomScaleVal = 5;
+        var sourceDevHeight, sourceDevWidth;
+        var num2 = 400;
+        var isSelecting = false;
+        // 新增加一个变量，防止刚刚刷新浏览器时立刻开始框选造成错误
+        var allowselect = true;
+        
+        let x1, x2, y1, y2;
+        let cx1, cy1, cx2, cy2;
+        let res_left, res_top, res_right, res_bottom;
+
+        myDiv.onmousedown = function (e) {
+            
+             console.log("onmousedown");
+            
+            x1 = e.offsetX;
+            y1 = e.offsetY;
+            cx1 = e.clientX;
+            cy1 = e.clientY;
+            isSelecting = true;
+            e.preventDefault();
+            
+        }
+
+        myDiv.onmousemove = function (e) {
+            
+             console.log("onmousemove");
+            
+             if (isSelecting) {
+                x2 = e.offsetX;
+                y2 = e.offsetY;
+                cx2 = e.clientX;
+                cy2 = e.clientY;
+                selectionBox.style.display = "block";
+                if (cx1 < cx2 && cy1 < cy2) {
+                    selectionBox.style.left = cx1 + "px";
+                    selectionBox.style.top = cy1 + "px";
+                    selectionBox.style.width = (cx2 - cx1) + "px";
+                    selectionBox.style.height = (cy2 - cy1) + "px";
+                }else if(cx1 > cx2 && cy1 > cy2){
+                    selectionBox.style.left = cx2 + "px";
+                    selectionBox.style.top = cy2 + "px";
+                    selectionBox.style.width = (cx1 - cx2) + "px";
+                    selectionBox.style.height = (cy1 - cy2) + "px";
+                }else if(cx1 > cx2 && cy1 < cy2){
+                    selectionBox.style.left = cx2 + "px";
+                    selectionBox.style.top = cy1 + "px";
+                    selectionBox.style.width = (cx1 - cx2) + "px";
+                    selectionBox.style.height = (cy2 - cy1) + "px";
+                }else{
+                    selectionBox.style.left = cx1 + "px";
+                    selectionBox.style.top = cy2 + "px";
+                    selectionBox.style.width = (cx2 - cx1) + "px";
+                    selectionBox.style.height = (cy1 - cy2) + "px";
+                }
+
+            }
+        }
+
+        myDiv.onmouseup = function (e) {
+            
+              console.log("onmouseup");
+              
+            if (isSelecting) {
+                isSelecting = false;
+                selectionBox.style.display = "none";
+                x2 = e.offsetX
+                y2 = e.offsetY
+                cx2 = e.clientX
+                cy2 = e.clientY
+
+                res_left = Math.round(x1 * zoomScaleVal);
+                res_top = Math.round(y1 * zoomScaleVal);
+                res_right = Math.round(x2 * zoomScaleVal);
+                res_bottom = Math.round(y2 * zoomScaleVal);
+                
+                if (res_left === res_right || res_top === res_bottom) {
+                    alert('框选范围过小，请重新框选');
+                    return;
+                }
+                if (res_left > res_right) {
+                    var k = res_left;
+                    res_left = res_right;
+                    res_right = k;
+                }
+                if (res_bottom < res_top) {
+                    var tb = res_bottom;
+                    res_bottom = res_top;
+                    res_top = tb;
+                }
+                
+                data = {
+                    "filepath": "D:\\1.jpg",
+                    "left": res_left.toString(),
+                    "top": res_top.toString(),
+                    "right": res_right.toString(),
+                    "bottom": res_bottom.toString(),
+                    "camidx": EloamDevIndex, // 摄像头索引，参数：0:主头；1:副头
+                    "bAutoAdjust":0, // 自动摆正
+                    "deskew": EloamRectifying,  // 纠偏（主头有效），参数：0:不纠偏；1:纠偏
+                }
+                alert(res_left.toString() + " -- " + res_top.toString() + " -- " + res_right.toString());
+                
+               // console.log("数据类型：", typeof (data.left), data.left)
+                if (data.left != "NaN" && allowselect===true) {
+                    
+                    EloamdoPost("http://127.0.0.1:38088/select=imagearea", data, res => {
+                        console.log("框选结果：", res);
+                        // alert(res.base64);
+                        document.getElementById("deskewRes").src = base64Header + res.base64;
+                        document.getElementById("deskewRes").style.width = Math.abs(cx2 - cx1) + "px";
+                        document.getElementById("deskewRes").style.height = Math.abs(cy2 - cy1) + "px";
+                        
+                    });
+                }
+                else {
+                    alert('框选出错，请重新框选' );
+                    
+                    console.log('框选出错，请重新框选');              
+
+                }
+
+            }
+            e.preventDefault();
+            
+        }
+    
+}
